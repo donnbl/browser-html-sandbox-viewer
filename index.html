@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Browser HTML Sandbox Viewer — Minimal Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; display: grid; grid-template-rows: auto 1fr 140px; height: 100vh; }
+    header { padding: 10px 16px; background: #0f172a; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #38bdf8; }
+    main { display: grid; grid-template-columns: 1fr 1fr; }
+    textarea { width: 100%; height: 100%; border: 0; padding: 12px; font-family: ui-monospace, monospace; background: #1e293b; color: #e2e8f0; resize: none; }
+    iframe { width: 100%; height: 100%; border: 0; border-left: 1px solid #cbd5e1; }
+    #console { background: #020617; color: #a7f3d0; font-family: ui-monospace, monospace; padding: 8px 12px; overflow: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Browser HTML Sandbox Viewer</strong>
+    <a href="https://dprime.org/tools/html-editor/" target="_blank" rel="noopener">Full Production Editor -></a>
+  </header>
+  <main>
+    <textarea id="src">&lt;h2&gt;Hello Sandbox!&lt;/h2&gt;&lt;button onclick="console.log('Clicked!', Date.now())"&gt;Test Console&lt;/button&gt;</textarea>
+    <iframe id="preview" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+  </main>
+  <div id="console">Console ready...</div>
+  <script type="module">
+    import { buildPreviewDocument } from './src/sandbox-runner.js';
+    const src = document.getElementById('src');
+    const frame = document.getElementById('preview');
+    const logBox = document.getElementById('console');
+    const render = () => { frame.srcdoc = buildPreviewDocument({ html: src.value }); };
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.source === 'dp-sandbox') {
+        const line = document.createElement('div');
+        line.textContent = `[${e.data.level}] ${e.data.message}`;
+        logBox.appendChild(line);
+      }
+    });
+    src.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>
